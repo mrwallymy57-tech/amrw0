@@ -1,0 +1,216 @@
+<!doctype html>
+
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>تسجيل واتساب</title>
+  <style>
+    :root{ --bg:#0f1724; --card:#0b1220; --accent:#25D366; --muted:#94a3b8; --glass: rgba(255,255,255,0.03);} 
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Kufi Arabic', 'Tajawal', sans-serif;background:linear-gradient(180deg,#071029 0%, #0b1220 100%);color:#e6eef8}
+    .container{max-width:980px;margin:32px auto;padding:20px}
+    .card{background:var(--card);border-radius:14px;padding:22px;box-shadow:0 6px 30px rgba(2,6,23,0.6);backdrop-filter: blur(6px)}
+    header{display:flex;gap:16px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#1b8f5a,#25D366);display:flex;align-items:center;justify-content:center;font-weight:700}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:6px 0 18px;color:var(--muted)}form{display:grid;gap:12px}
+label{font-size:13px;color:var(--muted)}
+input[type=text], input[type=tel], input[type=email], input[type=number]{width:100%;padding:12px;border-radius:8px;background:var(--glass);border:1px solid rgba(255,255,255,0.03);color:inherit;outline:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+.actions{display:flex;gap:10px;align-items:center}
+button{padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+button.primary{background:var(--accent);color:#042018}
+button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+
+.note{font-size:13px;color:var(--muted)}
+.success{background:linear-gradient(90deg,#064e3b33, #052f1f33);padding:12px;border-radius:10px;border:1px solid rgba(37,211,102,0.08)}
+.list{margin-top:14px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px;text-align:right;border-bottom:1px dashed rgba(255,255,255,0.03);font-size:13px;color:var(--muted)}
+
+footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+
+@media (max-width:640px){.row{grid-template-columns:1fr}.header-grid{flex-direction:column;align-items:flex-start}.logo{width:48px;height:48px}}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <header class="header-grid" style="display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="logo">WA</div>
+          <div>
+            <h1>نموذج تسجيل واتساب</h1>
+            <p class="lead">استمارة بسيطة لجمع أرقام واتساب (عرض تجريبي، لا يرسل رسائل فعلياً).</p>
+          </div>
+        </div>
+        <div style="text-align:left">
+          <div class="note">حالة الخادم: <strong id="serverStatus">اشتغال محلي</strong></div>
+        </div>
+      </header><main style="margin-top:18px">
+    <form id="regForm" autocomplete="off">
+      <div class="row">
+        <div>
+          <label for="name">الاسم الكامل</label>
+          <input type="text" id="name" placeholder="مثال: محمد أحمد" required />
+        </div>
+        <div>
+          <label for="phone">رقم الهاتف (مع رمز الدولة)</label>
+          <input type="tel" id="phone" placeholder="مثال: +967771234567" required />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="email">البريد الإلكتروني (اختياري)</label>
+          <input type="email" id="email" placeholder="name@example.com" />
+        </div>
+        <div>
+          <label for="note">ملاحظة (اختياري)</label>
+          <input type="text" id="note" placeholder="مثال: تفضيل وقت التواصل" />
+        </div>
+      </div>
+
+      <div class="actions full">
+        <button type="button" class="primary" id="sendCode">إرسال رمز التحقق</button>
+        <button type="button" class="ghost" id="clearAll">مسح الكل</button>
+        <div style="margin-inline-start:auto" class="note">البيانات تُخزن محلياً أو على الخادم عند الربط.</div>
+      </div>
+
+      <div id="verifyBlock" style="display:none;margin-top:8px">
+        <label for="code">أدخل رمز التحقق (رمز تجريبي)</label>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <input type="number" id="code" placeholder="123456" style="flex:1;padding:10px;border-radius:8px" />
+          <button type="button" id="confirmCode" class="primary">تأكيد</button>
+        </div>
+        <div class="note" style="margin-top:8px">لم يتم إرسال رسائل SMS — هذا نظام محاكاة. لربط SMS فعلي استخدم مزود خدمة مثل Twilio أو Firebase.</div>
+      </div>
+    </form>
+
+    <div id="message" style="margin-top:12px"></div>
+
+    <section class="list">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0;font-size:15px">قائمة المسجلين</h3>
+        <div>
+          <button id="downloadCsv" class="ghost">تحميل CSV</button>
+          <button id="clearRegs" class="ghost">مسح المسجلين</button>
+        </div>
+      </div>
+      <div style="margin-top:10px;overflow:auto;max-height:260px">
+        <table id="regsTable">
+          <thead>
+            <tr><th>الاسم</th><th>الهاتف</th><th>البريد</th><th>ملاحظة</th><th>تاريخ</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    نسخة تجريبية — إذا أردت ربطها بخدمة إرسال OTP أو بقاعدة بيانات (مثلاً Node/Express + SQLite أو Firebase) أخبرني لأعطيك الكود.
+  </footer>
+</div>
+
+  </div>  <script>
+    // بسيط: حفظ التسجيلات في localStorage، ورمز تحقق مولد عشوائياً يعرض للمستخدم
+    const regForm = document.getElementById('regForm');
+    const sendCodeBtn = document.getElementById('sendCode');
+    const confirmCodeBtn = document.getElementById('confirmCode');
+    const verifyBlock = document.getElementById('verifyBlock');
+    const message = document.getElementById('message');
+    const regsTableBody = document.querySelector('#regsTable tbody');
+    const downloadCsv = document.getElementById('downloadCsv');
+    const clearRegs = document.getElementById('clearRegs');
+    const clearAll = document.getElementById('clearAll');
+
+    let currentOtp = null;
+    let pendingData = null;
+
+    function loadRegs(){
+      const raw = localStorage.getItem('wa_regs') || '[]';
+      try{ return JSON.parse(raw);}catch(e){return []}
+    }
+
+    function saveRegs(arr){ localStorage.setItem('wa_regs', JSON.stringify(arr)); }
+
+    function renderRegs(){
+      const rows = loadRegs();
+      regsTableBody.innerHTML = '';
+      rows.slice().reverse().forEach(r=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.phone)}</td><td>${escapeHtml(r.email||'—')}</td><td>${escapeHtml(r.note||'—')}</td><td>${new Date(r.ts).toLocaleString()}</td>`;
+        regsTableBody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
+
+    sendCodeBtn.addEventListener('click', ()=>{
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const note = document.getElementById('note').value.trim();
+      if(!name || !phone){ showMessage('يرجى إدخال الاسم ورقم الهاتف.','error'); return; }
+      // تحقق بسيط من شكل الهاتف
+      if(!/^\+?\d{7,15}$/.test(phone)) { showMessage('تنسيق رقم الهاتف غير صحيح. تأكد من إضافة رمز الدولة، مثال: +967771234567','error'); return; }
+
+      // أنشئ رمز تحقق عشوائي (محاكاة)
+      currentOtp = Math.floor(100000 + Math.random()*900000).toString();
+      pendingData = {name,phone,email,note,ts:Date.now()};
+      verifyBlock.style.display = 'block';
+      document.getElementById('code').value = '';
+      // عرض رسالة للمستخدم مع الرمز (للاختبار فقط)
+      showMessage('رمز التحقق التجريبي: <strong>'+currentOtp+'</strong> — هذا نظام محاكاة لا يرسل SMS.','info');
+      console.log('OTP (debug):', currentOtp);
+    });
+
+    confirmCodeBtn.addEventListener('click', ()=>{
+      const code = document.getElementById('code').value.trim();
+      if(!currentOtp || !pendingData){ showMessage('لا يوجد عملية تحقق قيد التنفيذ. اضغط إرسال رمز أولاً.','error'); return; }
+      if(code !== currentOtp){ showMessage('رمز التحقق غير صحيح. حاول مرة أخرى.','error'); return; }
+      // احفظ التسجيل
+      const regs = loadRegs();
+      regs.push(pendingData);
+      saveRegs(regs);
+      renderRegs();
+      showMessage('تم التحقق والحفظ بنجاح. شكراً!','success');
+      pendingData = null; currentOtp = null;
+      verifyBlock.style.display = 'none';
+      regForm.reset();
+    });
+
+    downloadCsv.addEventListener('click', ()=>{
+      const regs = loadRegs();
+      if(regs.length===0){ showMessage('لا توجد تسجيلات للتحميل.','error'); return; }
+      const header = ['name','phone','email','note','timestamp'];
+      const rows = regs.map(r=>[r.name,r.phone,r.email||'',r.note||'',new Date(r.ts).toISOString()].map(csvEscape).join(','));
+      const csv = header.join(',')+"\n"+rows.join('\n');
+      const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'wa_registrations.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    clearRegs.addEventListener('click', ()=>{
+      if(!confirm('هل تريد مسح جميع التسجيلات؟')) return;
+      localStorage.removeItem('wa_regs'); renderRegs(); showMessage('تم مسح التسجيلات.','info');
+    });
+
+    clearAll.addEventListener('click', ()=>{ if(confirm('مسح الحقول؟')) regForm.reset(); });
+
+    function csvEscape(s){ if(s==null) return '""'; return '"'+String(s).replace(/"/g,'""')+'"'; }
+
+    function showMessage(txt, type='info'){
+      if(type==='error') message.innerHTML = `<div class="success" style="border-color:rgba(255,80,80,0.12);color:#ffd7d7;background:rgba(85,20,20,0.14)">${txt}</div>`;
+      else if(type==='success') message.innerHTML = `<div class="success" style="border-color:rgba(37,211,102,0.12)">${txt}</div>`;
+      else message.innerHTML = `<div class="note">${txt}</div>`;
+    }
+
+    // تحميل العرض الأولي
+    renderRegs();
+  </script></body>
+  </html>
