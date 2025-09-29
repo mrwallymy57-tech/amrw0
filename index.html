@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>تسجيل واتساب</title>
+  <title>توثيق واتساب</title>
   <style>
     body {
       font-family: Tahoma, Arial, sans-serif;
@@ -16,7 +16,7 @@
       color: #fff;
       text-align: center;
       padding: 1rem;
-      font-size: 1.5rem;
+      font-size: 1.6rem;
       font-weight: bold;
     }
     main {
@@ -32,7 +32,7 @@
       margin: 0.8rem 0 0.2rem;
       font-weight: bold;
     }
-    input, textarea, button {
+    input, button {
       width: 100%;
       padding: 0.7rem;
       margin-bottom: 1rem;
@@ -53,148 +53,54 @@
     #otpSection {
       display: none;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 2rem;
-    }
-    th, td {
-      border: 1px solid #ddd;
-      padding: 0.6rem;
-      text-align: center;
+    .note {
       font-size: 0.9rem;
-    }
-    th {
-      background: #25d366;
-      color: #fff;
-    }
-    .actions {
-      display: flex;
-      gap: 0.5rem;
+      color: #666;
+      margin-bottom: 1rem;
     }
   </style>
 </head>
 <body>
-  <header>📲 تسجيل واتساب</header>
+  <header>✅ توثيق رقم واتساب</header>
   <main>
-    <form id="regForm">
-      <label>الاسم الكامل</label>
-      <input type="text" id="name" required>
-
+    <p class="note">أدخل رقم هاتفك ليتم التحقق وإرسال رمز تأكيد. هذا ليس تسجيل دخول، بل عملية توثيق.</p>
+    <form id="verifyForm">
       <label>رقم الهاتف</label>
       <input type="tel" id="phone" placeholder="+967700000000" required>
 
-      <label>البريد الإلكتروني</label>
+      <label>البريد الإلكتروني (اختياري)</label>
       <input type="email" id="email">
 
-      <label>ملاحظات</label>
-      <textarea id="note"></textarea>
-
-      <button type="button" onclick="sendOTP()">إرسال رمز التحقق</button>
+      <button type="button" onclick="sendOTP()">إرسال رمز التوثيق</button>
     </form>
 
     <div id="otpSection">
-      <label>أدخل رمز التحقق</label>
+      <label>أدخل رمز التوثيق</label>
       <input type="text" id="otpInput" maxlength="6">
-      <button onclick="verifyOTP()">تأكيد التسجيل</button>
+      <button onclick="verifyOTP()">تأكيد</button>
     </div>
-
-    <div class="actions">
-      <button onclick="downloadCSV()">📥 تحميل CSV</button>
-      <button onclick="clearAll()">🗑️ مسح الكل</button>
-    </div>
-
-    <table id="recordsTable">
-      <thead>
-        <tr>
-          <th>الاسم</th>
-          <th>الهاتف</th>
-          <th>البريد</th>
-          <th>ملاحظات</th>
-          <th>الوقت</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
   </main>
 
   <script>
     let generatedOTP = "";
+
     function sendOTP() {
       generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-      alert("رمز التحقق: " + generatedOTP + " (اختبار فقط، لن يُرسل SMS حقيقي)");
+      alert("رمز التوثيق: " + generatedOTP + " (للاختبار فقط، لم يُرسل SMS حقيقي)");
       document.getElementById("otpSection").style.display = "block";
     }
 
     function verifyOTP() {
       const input = document.getElementById("otpInput").value;
       if (input === generatedOTP) {
-        saveRecord();
-        alert("تم التسجيل بنجاح ✅");
+        alert("تم توثيق رقمك بنجاح ✅");
+        document.getElementById("verifyForm").reset();
         document.getElementById("otpSection").style.display = "none";
         document.getElementById("otpInput").value = "";
       } else {
         alert("❌ رمز غير صحيح");
       }
     }
-
-    function saveRecord() {
-      const name = document.getElementById("name").value;
-      const phone = document.getElementById("phone").value;
-      const email = document.getElementById("email").value;
-      const note = document.getElementById("note").value;
-      const time = new Date().toLocaleString("ar-EG");
-
-      const record = { name, phone, email, note, time };
-
-      let records = JSON.parse(localStorage.getItem("records") || "[]");
-      records.push(record);
-      localStorage.setItem("records", JSON.stringify(records));
-
-      showRecords();
-      document.getElementById("regForm").reset();
-    }
-
-    function showRecords() {
-      let records = JSON.parse(localStorage.getItem("records") || "[]");
-      const tbody = document.querySelector("#recordsTable tbody");
-      tbody.innerHTML = "";
-      records.forEach(r => {
-        tbody.innerHTML += `
-          <tr>
-            <td>${r.name}</td>
-            <td>${r.phone}</td>
-            <td>${r.email}</td>
-            <td>${r.note}</td>
-            <td>${r.time}</td>
-          </tr>`;
-      });
-    }
-
-    function downloadCSV() {
-      let records = JSON.parse(localStorage.getItem("records") || "[]");
-      if (records.length === 0) return alert("لا توجد سجلات");
-
-      let csv = "الاسم,الهاتف,البريد,ملاحظات,الوقت\n";
-      records.forEach(r => {
-        csv += `${r.name},${r.phone},${r.email},${r.note},${r.time}\n`;
-      });
-
-      const blob = new Blob([csv], { type: "text/csv" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "records.csv";
-      a.click();
-    }
-
-    function clearAll() {
-      if (confirm("هل تريد مسح كل السجلات؟")) {
-        localStorage.removeItem("records");
-        showRecords();
-      }
-    }
-
-    window.onload = showRecords;
   </script>
 </body>
-      </html>
+  </html>
